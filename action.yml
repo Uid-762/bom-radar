@@ -1,0 +1,51 @@
+name: BOM Risk Radar
+description: Scan a hardware BOM for lifecycle, availability, lead-time, and sourcing risk.
+author: Uid-762
+
+branding:
+  icon: radio
+  color: green
+
+inputs:
+  bom:
+    description: Path to the BOM CSV.
+    required: true
+  build-qty:
+    description: Number of units being built.
+    required: false
+    default: "1"
+  fail-on:
+    description: Risk level that fails the job (none, low, medium, high, critical).
+    required: false
+    default: high
+  out:
+    description: Directory for HTML, Markdown, JSON, and CSV reports.
+    required: false
+    default: bom-radar-report
+
+outputs:
+  report-dir:
+    description: Directory containing the generated reports.
+    value: ${{ inputs.out }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install BOM Risk Radar
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+    - name: Scan BOM
+      shell: bash
+      run: >-
+        bom-radar analyze "${{ inputs.bom }}"
+        --build-qty "${{ inputs.build-qty }}"
+        --out "${{ inputs.out }}"
+        --fail-on "${{ inputs.fail-on }}"
+    - name: Upload report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: bom-risk-report
+        path: ${{ inputs.out }}
+        if-no-files-found: warn
+

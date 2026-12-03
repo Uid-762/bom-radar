@@ -1,0 +1,17 @@
+Designator,Quantity,MPN,Manufacturer,Description,LCSC Part #,Unit Price,Stock,Lifecycle,Lead Time,Alternates,Criticality,Notes
+U1,1,ESP32-S3-WROOM-1-N8R8,Espressif,"Wi-Fi + BLE module, 8 MB flash",C000001,4.85,640,NRND,18 weeks,ESP32-S3-WROOM-1-N8R2,high,Synthetic demo data
+U2,1,TPS63070RNMR,Texas Instruments,Buck-boost regulator,C000002,3.2,85,Active,22 weeks,,high,Critical power rail
+U3,1,CH340C,WCH,USB to UART bridge,C000003,0.62,0,Active,4 weeks,CH340G,normal,
+U4,1,MAX17048G+T10,Analog Devices,Fuel gauge,C000004,1.45,,Active,10 weeks,,medium,Stock not imported
+U5,1,LM2596S-5.0,Texas Instruments,5 V buck converter,C000005,,120,Unknown,,,high,Legacy rail; confirm lifecycle
+Y1,1,X1E000021012900,Epson,32.768 kHz crystal,C000006,0.35,75,NRND,20 weeks,,medium,RTC timekeeping
+J1,1,USB-C-16P,Example Connector Co.,"USB-C receptacle, 16 pin",C000007,0.18,300,Active,8 weeks,,normal,
+SW1,1,SKQGADE010,Alps Alpine,Tactile switch,C000008,0.12,0,Active,14 weeks,,normal,No alternate listed
+F1,1,0ZCJ0050AF2E,Bel Fuse,0.5 A resettable fuse,C000009,0.09,2200,Active,6 weeks,0ZCJ0050AF2E,high,Safety-related
+L1 L2,2,DFE252012F-2R2M,Murata,2.2 uH shielded inductor,C000010,0.07,450,Active,12 weeks,,medium,
+Q1 Q2,2,AO3400A,Alpha & Omega,N-channel MOSFET,C000011,0.04,12000,Active,6 weeks,AO3400,normal,
+D1 D2,2,SS34,MDD,3 A Schottky diode,C000012,0.03,5000,Active,5 weeks,SS34,normal,
+C1 C3 C5 C7,4,CL21A106KAYNNNE,Samsung,10 uF 25 V X5R 0805,C000013,0.02,9000,Active,4 weeks,,normal,
+C2 C4 C6 C8 C9 C10,6,CC0402KRX7R9BB104,Yageo,100 nF 50 V X7R 0402,C000014,0.002,150000,Active,3 weeks,,normal,
+R1 R2 R3 R4,4,RC0402FR-0710KL,Yageo,10 kΩ 1% 0402,C000015,0.001,200000,Active,3 weeks,,normal,
+TP1 TP2 TP3,3,TEST-POINT-1MM,Keystone,1 mm test point,,0.03,,Active,,,normal,Stock and lead time not imported

@@ -1,0 +1,3 @@
+Designator,Quantity,MPN,Manufacturer,Description,Unit Price,Stock,Lifecycle,Lead Time,Alternates,Criticality
+U1,1,EOL-CHIP,ACME,Obsolete regulator,1.50,10,EOL,30 weeks,,high
+

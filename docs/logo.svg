@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BOM Risk Radar">
+  <rect width="128" height="128" rx="24" fill="#07110f"/>
+  <circle cx="64" cy="64" r="42" fill="none" stroke="#23453c" stroke-width="2"/>
+  <circle cx="64" cy="64" r="27" fill="none" stroke="#23453c" stroke-width="2"/>
+  <circle cx="64" cy="64" r="12" fill="none" stroke="#23453c" stroke-width="2"/>
+  <path d="M64 64 L97 39 A42 42 0 0 1 106 64 Z" fill="#b7ff4a" opacity=".18"/>
+  <path d="M64 64 L97 39" stroke="#b7ff4a" stroke-width="3"/>
+  <path d="M64 64 L64 22" stroke="#58e6d9" stroke-width="2" opacity=".7"/>
+  <path d="M64 64 L106 64" stroke="#58e6d9" stroke-width="2" opacity=".7"/>
+  <circle cx="94" cy="47" r="5" fill="#ff4d5e"/>
+  <circle cx="47" cy="84" r="3" fill="#ffc857"/>
+  <circle cx="64" cy="64" r="4" fill="#b7ff4a"/>
+</svg>
+

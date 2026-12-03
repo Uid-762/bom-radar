@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM Risk Radar — Nebula Sense Rev A</title>
+<style>
+:root {
+  --ink:#07110f;
+  --ink-2:#0c1b18;
+  --panel:#0f2420;
+  --panel-2:#132c27;
+  --line:#23453c;
+  --text:#e7f2e9;
+  --muted:#8fa9a0;
+  --lime:#b7ff4a;
+  --cyan:#58e6d9;
+  --amber:#ffc857;
+  --orange:#ff8a3d;
+  --red:#ff4d5e;
+  --grade:#ff4d5e;
+  --mono:"Azeret Mono","Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --display:"Bahnschrift SemiCondensed","DIN Condensed","Arial Narrow",Impact,sans-serif;
+}
+* { box-sizing:border-box; }
+html { background:var(--ink); }
+body {
+  margin:0; color:var(--text); background:
+    radial-gradient(900px 500px at 85% -10%, rgba(88,230,217,.12), transparent 65%),
+    radial-gradient(700px 400px at -10% 20%, rgba(183,255,74,.08), transparent 60%),
+    var(--ink);
+  font-family:var(--mono); font-size:14px; line-height:1.55;
+}
+body:before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:9; opacity:.25;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size:100% 4px;
+}
+::selection { background:var(--lime); color:var(--ink); }
+a { color:var(--cyan); }
+.wrap { max-width:1500px; margin:0 auto; padding:26px 34px 60px; }
+.masthead {
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding-bottom:18px; border-bottom:1px solid var(--line);
+}
+.brand { display:flex; align-items:center; gap:12px; letter-spacing:.14em; font-size:12px; font-weight:700; }
+.mark {
+  display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--lime);
+  color:var(--lime); border-radius:50%; box-shadow:0 0 26px rgba(183,255,74,.25);
+  font-size:16px;
+}
+.brand span:last-child { color:var(--muted); font-weight:400; }
+.meta { color:var(--muted); font-size:11px; text-align:right; letter-spacing:.04em; }
+.hero {
+  display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:38px; align-items:end;
+  padding:60px 0 34px;
+}
+.eyebrow { color:var(--lime); letter-spacing:.2em; font-size:11px; margin:0 0 14px; }
+h1 {
+ font-family:var(--display); font-size:clamp(56px,8vw,126px); line-height:.86;
+  letter-spacing:-.025em; margin:0 0 24px; font-weight:700; text-wrap:balance;
+}
+.lede { color:#b9ccc3; max-width:760px; font-size:15px; margin:0 0 30px; }
+.lede strong { color:var(--text); }
+.hero-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+.stat { background:var(--ink-2); padding:17px 16px 15px; min-height:92px; }
+.stat b { display:block; font-family:var(--display); font-size:34px; line-height:1; margin-bottom:9px; }
+.stat span { color:var(--muted); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+.score-panel {
+  border:1px solid var(--line); background:linear-gradient(155deg,var(--panel-2),var(--ink-2));
+  padding:24px; position:relative; overflow:hidden;
+}
+.score-panel:after {
+  content:""; position:absolute; inset:8px; border:1px dashed rgba(143,169,160,.14); pointer-events:none;
+}
+.score-ring {
+  width:220px; height:220px; margin:4px auto 22px; border-radius:50%;
+  background:conic-gradient(var(--grade) 0 334.8deg, #1a332d 334.8deg 360deg);
+  display:grid; place-items:center; position:relative;
+  box-shadow:0 0 70px color-mix(in srgb, var(--grade) 18%, transparent);
+}
+.score-ring:before { content:""; position:absolute; inset:14px; border-radius:50%; background:var(--ink-2); }
+.score-inner { position:relative; text-align:center; z-index:1; }
+.score-inner b { display:block; font-family:var(--display); font-size:86px; line-height:.85; }
+.score-inner span { display:block; color:var(--grade); letter-spacing:.16em; font-size:11px; margin-top:12px; }
+.score-caption { color:var(--muted); text-align:center; font-size:11px; }
+.score-caption strong { color:var(--text); }
+.section { margin-top:26px; }
+.grid-2 { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; }
+.panel { border:1px solid var(--line); background:rgba(15,36,32,.78); padding:22px; }
+.panel h2 { font-size:11px; letter-spacing:.18em; color:var(--lime); margin:0 0 19px; text-transform:uppercase; }
+.radar { display:grid; gap:15px; }
+.meter-row { display:grid; grid-template-columns:120px 1fr 28px; gap:12px; align-items:center; font-size:11px; }
+.meter-row span { color:#b9ccc3; }
+.meter-row b { text-align:right; font-size:12px; }
+.meter { height:9px; background:#16302a; border:1px solid #23453c; overflow:hidden; }
+.bar { display:block; height:100%; }
+.bar-critical { background:var(--red); box-shadow:0 0 20px rgba(255,77,94,.45); }
+.bar-high { background:var(--orange); }
+.bar-medium { background:var(--amber); }
+.bar-clear { background:var(--cyan); }
+.dist-bar { display:flex; height:22px; gap:2px; background:#0b1a17; border:1px solid var(--line); padding:3px; }
+.dist-seg { min-width:2px; }
+.legend { display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:14px; color:var(--muted); font-size:10px; }
+.legend-item { display:flex; align-items:center; gap:6px; }
+.legend-item i { width:7px; height:7px; display:inline-block; }
+.legend-item b { color:var(--text); }
+.actions { list-style:none; margin:0; padding:0; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+.actions li { display:grid; grid-template-columns:34px 1fr; gap:13px; background:var(--ink-2); padding:13px 14px; }
+.actions li > span { color:var(--lime); font-size:10px; padding-top:2px; }
+.actions p { margin:0; color:#c7d8cf; font-size:12px; }
+.table-panel { margin-top:16px; padding:0; overflow:hidden; }
+.table-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; border-bottom:1px solid var(--line); }
+.table-title { display:flex; align-items:baseline; gap:10px; }
+.table-title h2 { margin:0; }
+.table-title span { color:var(--muted); font-size:10px; }
+.tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.search { background:var(--ink); border:1px solid var(--line); color:var(--text); padding:9px 11px; min-width:220px; font:inherit; font-size:11px; outline:none; }
+.search:focus { border-color:var(--lime); }
+.filter { background:transparent; color:var(--muted); border:1px solid var(--line); padding:8px 10px; font:inherit; font-size:10px; cursor:pointer; }
+.filter.active { color:var(--ink); background:var(--lime); border-color:var(--lime); }
+.filter:hover { border-color:var(--lime); color:var(--text); }
+.table-scroll { overflow:auto; max-height:760px; }
+table { width:100%; border-collapse:collapse; min-width:1120px; }
+thead th { position:sticky; top:0; z-index:2; background:#0b1b18; color:var(--muted); text-align:left; font-size:9px; letter-spacing:.12em; text-transform:uppercase; padding:11px 12px; border-bottom:1px solid var(--line); }
+tbody td { padding:15px 12px; border-bottom:1px solid rgba(35,69,60,.65); vertical-align:top; }
+tbody tr:hover { background:rgba(183,255,74,.035); }
+tbody tr.hidden { display:none; }
+.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+td small { display:block; color:var(--muted); font-size:9px; margin-top:3px; white-space:nowrap; }
+.right { text-align:right; }
+.risk-cell { display:flex; align-items:center; gap:8px; }
+.risk-badge { display:inline-block; padding:3px 6px; font-size:8px; letter-spacing:.1em; text-transform:uppercase; border:1px solid; }
+.risk-score { font-size:11px; color:var(--muted); }
+.risk-critical { color:var(--red); border-color:var(--red); background:rgba(255,77,94,.08); }
+.risk-high { color:var(--orange); border-color:var(--orange); background:rgba(255,138,61,.08); }
+.risk-medium { color:var(--amber); border-color:var(--amber); background:rgba(255,200,87,.07); }
+.risk-low { color:#9bd66b; border-color:#9bd66b; background:rgba(155,214,107,.06); }
+.risk-clear { color:var(--cyan); border-color:var(--cyan); background:rgba(88,230,217,.05); }
+.chips { display:flex; flex-wrap:wrap; gap:3px; margin-top:8px; max-width:190px; }
+.chip { font-size:8px; padding:2px 5px; border:1px solid var(--line); color:var(--muted); }
+.chip-critical { color:var(--red); border-color:rgba(255,77,94,.45); }
+.chip-high { color:var(--orange); border-color:rgba(255,138,61,.45); }
+.chip-medium { color:var(--amber); border-color:rgba(255,200,87,.4); }
+.chip-low, .chip-clear { color:var(--cyan); }
+.chip-more { color:var(--muted); }
+.part strong { display:block; font-size:12px; color:var(--text); }
+.part small { white-space:normal; max-width:330px; }
+.refs { display:block; color:var(--lime); font-size:10px; margin-bottom:3px; }
+.muted { color:var(--muted); }
+.why summary { cursor:pointer; color:var(--cyan); font-size:10px; white-space:nowrap; }
+.why-list { position:static; width:330px; margin:8px 0 0; padding:14px 16px 14px 28px; list-style:none; background:#0a1916; border:1px solid var(--line); box-shadow:0 18px 50px rgba(0,0,0,.45); }
+.why-list li { margin:0 0 11px; color:var(--muted); font-size:10px; line-height:1.4; position:relative; }
+.why-list li:last-child { margin-bottom:0; }
+.why-list b { color:var(--text); }
+.why-list em { color:var(--orange); font-style:normal; }
+.flag-dot { position:absolute; left:-14px; top:5px; width:6px; height:6px; }
+.flag-critical { background:var(--red); }
+.flag-high { background:var(--orange); }
+.flag-medium { background:var(--amber); }
+.flag-low { background:var(--cyan); }
+.toolbar { display:flex; gap:8px; }
+.ghost { background:transparent; color:var(--text); border:1px solid var(--line); padding:9px 11px; font:inherit; font-size:10px; cursor:pointer; }
+.ghost:hover { border-color:var(--lime); color:var(--lime); }
+footer { display:flex; justify-content:space-between; gap:20px; margin-top:28px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+footer strong { color:var(--text); }
+@media (max-width:980px) {
+  .wrap { padding:18px; }
+  .hero { grid-template-columns:1fr; padding-top:34px; }
+  .hero-stats { grid-template-columns:repeat(2,1fr); }
+  .grid-2 { grid-template-columns:1fr; }
+  .score-panel { max-width:420px; }
+  .meta { display:none; }
+}
+@media (max-width:620px) {
+  h1 { font-size:54px; }
+  .hero-stats { grid-template-columns:1fr 1fr; }
+  .stat b { font-size:28px; }
+  .table-head { align-items:flex-start; }
+  .search { width:100%; min-width:0; }
+  footer { display:block; line-height:2; }
+}
+@media print {
+  body { background:#fff; color:#111; }
+  body:before, .tools, .toolbar { display:none; }
+  .wrap { max-width:none; padding:10mm; }
+  .panel, .score-panel { background:#fff; border-color:#bbb; }
+  .stat, .actions li { background:#f6f6f6; }
+  .table-scroll { max-height:none; overflow:visible; }
+  table { min-width:0; }
+  thead th { position:static; background:#eee; color:#111; }
+  .part strong, .actions p, .lede, .meter-row span { color:#111; }
+  .why-list { position:static; box-shadow:none; background:#fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand"><span class="mark">◉</span><span>BOM RISK RADAR</span><span>/ OFFLINE REVIEW</span></div>
+    <div class="meta">GENERATED 2026-12-03T03:17:50+00:00<br>SOURCE demo-bom.csv · BUILD 250</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">SUPPLY-CHAIN EXPOSURE / SCAN 001</p>
+      <h1>Nebula Sense Rev A</h1>
+      <p class="lede">A release-readiness scan of <strong>16 BOM lines</strong> for
+      lifecycle, availability, lead-time, sourcing, and data-quality risk. The worst line sets the
+      project grade, because one unobtainable part can stop a build.</p>
+      <div class="hero-stats">
+        <div class="stat"><b>16</b><span>BOM lines</span></div>
+        <div class="stat"><b>16</b><span>Unique parts</span></div>
+        <div class="stat"><b>4</b><span>High + critical</span></div>
+        <div class="stat"><b>$2,100</b><span>Cost at risk (74.2%)</span></div>
+      </div>
+    </div>
+    <aside class="score-panel">
+      <div class="score-ring"><div class="score-inner"><b>93</b><span>CRITICAL</span></div></div>
+      <div class="score-caption">Worst-line risk score<br><strong>30.4</strong> average across BOM</div>
+    </aside>
+  </section>
+
+  <section class="grid-2 section">
+    <article class="panel">
+      <h2>Risk distribution</h2>
+      <div class="dist-bar"><span class="dist-seg" style="width:6.25%;background:#ff4d5e"></span><span class="dist-seg" style="width:18.75%;background:#ff8a3d"></span><span class="dist-seg" style="width:12.50%;background:#ffc857"></span><span class="dist-seg" style="width:31.25%;background:#9bd66b"></span><span class="dist-seg" style="width:31.25%;background:#58e6d9"></span></div><div class="legend"><span class="legend-item"><i style="background:#ff4d5e"></i>Critical <b>1</b></span><span class="legend-item"><i style="background:#ff8a3d"></i>High <b>3</b></span><span class="legend-item"><i style="background:#ffc857"></i>Medium <b>2</b></span><span class="legend-item"><i style="background:#9bd66b"></i>Low <b>5</b></span><span class="legend-item"><i style="background:#58e6d9"></i>Clear <b>5</b></span></div>
+      <div style="height:22px"></div>
+      <h2>Exposure by dimension</h2>
+      <div class="radar"><div class="meter-row"><span>End-of-life</span><div class="meter"><i class="bar bar-clear" style="width:0%"></i></div><b>0</b></div><div class="meter-row"><span>Stock short</span><div class="meter"><i class="bar bar-critical" style="width:100%"></i></div><b>6</b></div><div class="meter-row"><span>Long lead</span><div class="meter"><i class="bar bar-high" style="width:50%"></i></div><b>3</b></div><div class="meter-row"><span>Single source</span><div class="meter"><i class="bar bar-high" style="width:50%"></i></div><b>3</b></div><div class="meter-row"><span>Data gaps</span><div class="meter"><i class="bar bar-medium" style="width:50%"></i></div><b>3</b></div></div>
+    </article>
+    <article class="panel">
+      <h2>Recommended actions</h2>
+      <ol class="actions"><li><span>01</span><p>Do not introduce NRND parts into the next revision: ESP32-S3-WROOM-1-N8R8, X1E000021012900.</p></li><li><span>02</span><p>Buy or reserve stock now; these lines cannot cover the build: TPS63070RNMR, CH340C, LM2596S-5.0, X1E000021012900.</p></li><li><span>03</span><p>Add a qualified second source for critical / long-lead parts: TPS63070RNMR, LM2596S-5.0, X1E000021012900.</p></li><li><span>04</span><p>Place orders for 3 long-lead line(s) before the design freeze.</p></li><li><span>05</span><p>Fill missing lifecycle, stock, or price data for 3 line(s).</p></li><li><span>06</span><p>74% of BOM cost is in high/critical-risk lines. Review the top risks before committing the build.</p></li></ol>
+    </article>
+  </section>
+
+  <section class="panel table-panel">
+    <div class="table-head">
+      <div class="table-title"><h2>Line-by-line scan</h2><span id="row-count">16 lines</span></div>
+      <div class="tools">
+        <input id="search" class="search" type="search" placeholder="Search part, MPN, designator…" aria-label="Search BOM">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="critical">Critical</button>
+        <button class="filter" data-filter="high">High</button>
+        <button class="filter" data-filter="medium">Medium</button>
+        <button class="filter" data-filter="clear">Clear</button>
+      </div>
+      <div class="toolbar">
+        <button class="ghost" id="print">Print</button>
+        <button class="ghost" id="copy">Copy Markdown</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Risk</th><th>Part</th><th class="right">Qty</th><th>Stock</th><th>Lead</th><th class="right">Ext. cost</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+    <tr data-risk="critical" data-search="x1e000021012900 y1 epson 32.768 khz crystal">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-critical">Critical</span>
+          <span class="risk-score">93</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 75 in stock for a 250-unit build. Buy or reserve material before release.">Stock short</span><span class="chip chip-high" title="Not recommended for new designs. Avoid introducing it into a new build.">NRND</span><span class="chip chip-high" title="20-week lead time needs an early order or buffer stock.">Long lead time</span><span class="chip chip-more">+2</span></div>
+      </td>
+      <td><div class="part"><span class="refs">Y1</span><strong>X1E000021012900</strong><small>Epson · 32.768 kHz crystal</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">75</span><small>0.3× cover</small></td>
+      <td><span class="num">20w</span></td>
+      <td class="right"><span class="num">$87.50</span></td>
+      <td><details class="why"><summary>5 signals</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 75 in stock for a 250-unit build. Buy or reserve material before release.</li><li><span class="flag-dot flag-high"></span><b>NRND</b> <em>+28</em><br>Not recommended for new designs. Avoid introducing it into a new build.</li><li><span class="flag-dot flag-high"></span><b>Long lead time</b> <em>+17</em><br>20-week lead time needs an early order or buffer stock.</li><li><span class="flag-dot flag-high"></span><b>No second source</b> <em>+12</em><br>No alternate is listed for a part with lifecycle risk.</li><li><span class="flag-dot flag-low"></span><b>Medium criticality</b> <em>+4</em><br>This part is marked medium criticality.</li></ul></details></td>
+    </tr>
+    <tr data-risk="high" data-search="tps63070rnmr u2 texas instruments buck-boost regulator">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-high">High</span>
+          <span class="risk-score">69</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 85 in stock for a 250-unit build. Buy or reserve material before release.">Stock short</span><span class="chip chip-high" title="22-week lead time needs an early order or buffer stock.">Long lead time</span><span class="chip chip-high" title="Safety-, power-, or function-critical part has no alternate.">Critical single source</span><span class="chip chip-more">+1</span></div>
+      </td>
+      <td><div class="part"><span class="refs">U2</span><strong>TPS63070RNMR</strong><small>Texas Instruments · Buck-boost regulator</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">85</span><small>0.3× cover</small></td>
+      <td><span class="num">22w</span></td>
+      <td class="right"><span class="num">$800.00</span></td>
+      <td><details class="why"><summary>4 signals</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 85 in stock for a 250-unit build. Buy or reserve material before release.</li><li><span class="flag-dot flag-high"></span><b>Long lead time</b> <em>+17</em><br>22-week lead time needs an early order or buffer stock.</li><li><span class="flag-dot flag-high"></span><b>Critical single source</b> <em>+12</em><br>Safety-, power-, or function-critical part has no alternate.</li><li><span class="flag-dot flag-medium"></span><b>High criticality</b> <em>+8</em><br>This part is marked critical to the design.</li></ul></details></td>
+    </tr>
+    <tr data-risk="high" data-search="lm2596s-5.0 u5 texas instruments 5 v buck converter">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-high">High</span>
+          <span class="risk-score">67</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 120 in stock for a 250-unit build. Buy or reserve material before release.">Stock short</span><span class="chip chip-high" title="Safety-, power-, or function-critical part has no alternate.">Critical single source</span><span class="chip chip-medium" title="Lifecycle is missing or not recognized. Check the manufacturer page.">Lifecycle unknown</span><span class="chip chip-more">+3</span></div>
+      </td>
+      <td><div class="part"><span class="refs">U5</span><strong>LM2596S-5.0</strong><small>Texas Instruments · 5 V buck converter</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">120</span><small>0.5× cover</small></td>
+      <td><span class="num muted">—</span></td>
+      <td class="right"><span class="num">—</span></td>
+      <td><details class="why"><summary>6 signals</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 120 in stock for a 250-unit build. Buy or reserve material before release.</li><li><span class="flag-dot flag-high"></span><b>Critical single source</b> <em>+12</em><br>Safety-, power-, or function-critical part has no alternate.</li><li><span class="flag-dot flag-medium"></span><b>Lifecycle unknown</b> <em>+8</em><br>Lifecycle is missing or not recognized. Check the manufacturer page.</li><li><span class="flag-dot flag-medium"></span><b>High criticality</b> <em>+8</em><br>This part is marked critical to the design.</li><li><span class="flag-dot flag-low"></span><b>No price</b> <em>+4</em><br>Unit price is missing; cost-at-risk cannot be calculated.</li><li><span class="flag-dot flag-low"></span><b>Lead time unknown</b> <em>+3</em><br>Lead time is missing. Add it for better production planning.</li></ul></details></td>
+    </tr>
+    <tr data-risk="high" data-search="esp32-s3-wroom-1-n8r8 u1 espressif wi-fi + ble module, 8 mb flash">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-high">High</span>
+          <span class="risk-score">65</span>
+        </div>
+        <div class="chips"><span class="chip chip-high" title="Not recommended for new designs. Avoid introducing it into a new build.">NRND</span><span class="chip chip-high" title="18-week lead time needs an early order or buffer stock.">Long lead time</span><span class="chip chip-medium" title="Stock covers 2.6× this build. Consider a second source.">Low buffer</span><span class="chip chip-more">+1</span></div>
+      </td>
+      <td><div class="part"><span class="refs">U1</span><strong>ESP32-S3-WROOM-1-N8R8</strong><small>Espressif · Wi-Fi + BLE module, 8 MB flash</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">640</span><small>2.6× cover</small></td>
+      <td><span class="num">18w</span></td>
+      <td class="right"><span class="num">$1,212</span></td>
+      <td><details class="why"><summary>4 signals</summary><ul class="why-list"><li><span class="flag-dot flag-high"></span><b>NRND</b> <em>+28</em><br>Not recommended for new designs. Avoid introducing it into a new build.</li><li><span class="flag-dot flag-high"></span><b>Long lead time</b> <em>+17</em><br>18-week lead time needs an early order or buffer stock.</li><li><span class="flag-dot flag-medium"></span><b>Low buffer</b> <em>+12</em><br>Stock covers 2.6× this build. Consider a second source.</li><li><span class="flag-dot flag-medium"></span><b>High criticality</b> <em>+8</em><br>This part is marked critical to the design.</li></ul></details></td>
+    </tr>
+    <tr data-risk="medium" data-search="dfe252012f-2r2m l1, l2 murata 2.2 uh shielded inductor">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-medium">Medium</span>
+          <span class="risk-score">45</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 450 in stock for a 500-unit build. Buy or reserve material before release.">Stock short</span><span class="chip chip-medium" title="12-week lead time should be tracked.">Lead time watch</span><span class="chip chip-low" title="This part is marked medium criticality.">Medium criticality</span></div>
+      </td>
+      <td><div class="part"><span class="refs">L1, L2</span><strong>DFE252012F-2R2M</strong><small>Murata · 2.2 uH shielded inductor</small></div></td>
+      <td class="right"><span class="num">500</span><small>2 × 250 build</small></td>
+      <td><span class="num">450</span><small>0.9× cover</small></td>
+      <td><span class="num">12w</span></td>
+      <td class="right"><span class="num">$35.00</span></td>
+      <td><details class="why"><summary>3 signals</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 450 in stock for a 500-unit build. Buy or reserve material before release.</li><li><span class="flag-dot flag-medium"></span><b>Lead time watch</b> <em>+9</em><br>12-week lead time should be tracked.</li><li><span class="flag-dot flag-low"></span><b>Medium criticality</b> <em>+4</em><br>This part is marked medium criticality.</li></ul></details></td>
+    </tr>
+    <tr data-risk="medium" data-search="skqgade010 sw1 alps alpine tactile switch">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-medium">Medium</span>
+          <span class="risk-score">41</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 0 in stock for a 250-unit build. Buy or reserve material before release.">Stock short</span><span class="chip chip-medium" title="14-week lead time should be tracked.">Lead time watch</span></div>
+      </td>
+      <td><div class="part"><span class="refs">SW1</span><strong>SKQGADE010</strong><small>Alps Alpine · Tactile switch</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">0</span><small>0.0× cover</small></td>
+      <td><span class="num">14w</span></td>
+      <td class="right"><span class="num">$30.00</span></td>
+      <td><details class="why"><summary>2 signals</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 0 in stock for a 250-unit build. Buy or reserve material before release.</li><li><span class="flag-dot flag-medium"></span><b>Lead time watch</b> <em>+9</em><br>14-week lead time should be tracked.</li></ul></details></td>
+    </tr>
+    <tr data-risk="low" data-search="ch340c u3 wch usb to uart bridge">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-low">Low</span>
+          <span class="risk-score">32</span>
+        </div>
+        <div class="chips"><span class="chip chip-critical" title="Only 0 in stock for a 250-unit build. Buy or reserve material before release.">Stock short</span></div>
+      </td>
+      <td><div class="part"><span class="refs">U3</span><strong>CH340C</strong><small>WCH · USB to UART bridge</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">0</span><small>0.0× cover</small></td>
+      <td><span class="num">4w</span></td>
+      <td class="right"><span class="num">$155.00</span></td>
+      <td><details class="why"><summary>1 signal</summary><ul class="why-list"><li><span class="flag-dot flag-critical"></span><b>Stock short</b> <em>+32</em><br>Only 0 in stock for a 250-unit build. Buy or reserve material before release.</li></ul></details></td>
+    </tr>
+    <tr data-risk="low" data-search="usb-c-16p j1 example connector co. usb-c receptacle, 16 pin">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-low">Low</span>
+          <span class="risk-score">31</span>
+        </div>
+        <div class="chips"><span class="chip chip-high" title="Stock covers 1.2× this build. Not enough buffer.">Tight stock</span><span class="chip chip-medium" title="8-week lead time should be tracked.">Lead time watch</span></div>
+      </td>
+      <td><div class="part"><span class="refs">J1</span><strong>USB-C-16P</strong><small>Example Connector Co. · USB-C receptacle, 16 pin</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">300</span><small>1.2× cover</small></td>
+      <td><span class="num">8w</span></td>
+      <td class="right"><span class="num">$45.00</span></td>
+      <td><details class="why"><summary>2 signals</summary><ul class="why-list"><li><span class="flag-dot flag-high"></span><b>Tight stock</b> <em>+22</em><br>Stock covers 1.2× this build. Not enough buffer.</li><li><span class="flag-dot flag-medium"></span><b>Lead time watch</b> <em>+9</em><br>8-week lead time should be tracked.</li></ul></details></td>
+    </tr>
+    <tr data-risk="low" data-search="max17048g+t10 u4 analog devices fuel gauge">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-low">Low</span>
+          <span class="risk-score">23</span>
+        </div>
+        <div class="chips"><span class="chip chip-medium" title="No stock figure is available. Add stock data or verify with the distributor.">Stock unknown</span><span class="chip chip-medium" title="10-week lead time should be tracked.">Lead time watch</span><span class="chip chip-low" title="This part is marked medium criticality.">Medium criticality</span></div>
+      </td>
+      <td><div class="part"><span class="refs">U4</span><strong>MAX17048G+T10</strong><small>Analog Devices · Fuel gauge</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num muted">Unknown</span></td>
+      <td><span class="num">10w</span></td>
+      <td class="right"><span class="num">$362.50</span></td>
+      <td><details class="why"><summary>3 signals</summary><ul class="why-list"><li><span class="flag-dot flag-medium"></span><b>Stock unknown</b> <em>+10</em><br>No stock figure is available. Add stock data or verify with the distributor.</li><li><span class="flag-dot flag-medium"></span><b>Lead time watch</b> <em>+9</em><br>10-week lead time should be tracked.</li><li><span class="flag-dot flag-low"></span><b>Medium criticality</b> <em>+4</em><br>This part is marked medium criticality.</li></ul></details></td>
+    </tr>
+    <tr data-risk="low" data-search="test-point-1mm tp1, tp2, tp3 keystone 1 mm test point">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-low">Low</span>
+          <span class="risk-score">13</span>
+        </div>
+        <div class="chips"><span class="chip chip-medium" title="No stock figure is available. Add stock data or verify with the distributor.">Stock unknown</span><span class="chip chip-low" title="Lead time is missing. Add it for better production planning.">Lead time unknown</span></div>
+      </td>
+      <td><div class="part"><span class="refs">TP1, TP2, TP3</span><strong>TEST-POINT-1MM</strong><small>Keystone · 1 mm test point</small></div></td>
+      <td class="right"><span class="num">750</span><small>3 × 250 build</small></td>
+      <td><span class="num muted">Unknown</span></td>
+      <td><span class="num muted">—</span></td>
+      <td class="right"><span class="num">$22.50</span></td>
+      <td><details class="why"><summary>2 signals</summary><ul class="why-list"><li><span class="flag-dot flag-medium"></span><b>Stock unknown</b> <em>+10</em><br>No stock figure is available. Add stock data or verify with the distributor.</li><li><span class="flag-dot flag-low"></span><b>Lead time unknown</b> <em>+3</em><br>Lead time is missing. Add it for better production planning.</li></ul></details></td>
+    </tr>
+    <tr data-risk="low" data-search="0zcj0050af2e f1 bel fuse 0.5 a resettable fuse">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-low">Low</span>
+          <span class="risk-score">8</span>
+        </div>
+        <div class="chips"><span class="chip chip-medium" title="This part is marked critical to the design.">High criticality</span></div>
+      </td>
+      <td><div class="part"><span class="refs">F1</span><strong>0ZCJ0050AF2E</strong><small>Bel Fuse · 0.5 A resettable fuse</small></div></td>
+      <td class="right"><span class="num">250</span><small>1 × 250 build</small></td>
+      <td><span class="num">2,200</span><small>8.8× cover</small></td>
+      <td><span class="num">6w</span></td>
+      <td class="right"><span class="num">$22.50</span></td>
+      <td><details class="why"><summary>1 signal</summary><ul class="why-list"><li><span class="flag-dot flag-medium"></span><b>High criticality</b> <em>+8</em><br>This part is marked critical to the design.</li></ul></details></td>
+    </tr>
+    <tr data-risk="clear" data-search="ao3400a q1, q2 alpha &amp; omega n-channel mosfet">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-clear">Clear</span>
+          <span class="risk-score">0</span>
+        </div>
+        <div class="chips"><span class="chip chip-clear">clear</span></div>
+      </td>
+      <td><div class="part"><span class="refs">Q1, Q2</span><strong>AO3400A</strong><small>Alpha &amp; Omega · N-channel MOSFET</small></div></td>
+      <td class="right"><span class="num">500</span><small>2 × 250 build</small></td>
+      <td><span class="num">12,000</span><small>24.0× cover</small></td>
+      <td><span class="num">6w</span></td>
+      <td class="right"><span class="num">$20.00</span></td>
+      <td><span class="muted">No flags</span></td>
+    </tr>
+    <tr data-risk="clear" data-search="cl21a106kaynnne c1, c3, c5, c7 samsung 10 uf 25 v x5r 0805">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-clear">Clear</span>
+          <span class="risk-score">0</span>
+        </div>
+        <div class="chips"><span class="chip chip-clear">clear</span></div>
+      </td>
+      <td><div class="part"><span class="refs">C1, C3, C5, C7</span><strong>CL21A106KAYNNNE</strong><small>Samsung · 10 uF 25 V X5R 0805</small></div></td>
+      <td class="right"><span class="num">1,000</span><small>4 × 250 build</small></td>
+      <td><span class="num">9,000</span><small>9.0× cover</small></td>
+      <td><span class="num">4w</span></td>
+      <td class="right"><span class="num">$20.00</span></td>
+      <td><span class="muted">No flags</span></td>
+    </tr>
+    <tr data-risk="clear" data-search="ss34 d1, d2 mdd 3 a schottky diode">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-clear">Clear</span>
+          <span class="risk-score">0</span>
+        </div>
+        <div class="chips"><span class="chip chip-clear">clear</span></div>
+      </td>
+      <td><div class="part"><span class="refs">D1, D2</span><strong>SS34</strong><small>MDD · 3 A Schottky diode</small></div></td>
+      <td class="right"><span class="num">500</span><small>2 × 250 build</small></td>
+      <td><span class="num">5,000</span><small>10.0× cover</small></td>
+      <td><span class="num">5w</span></td>
+      <td class="right"><span class="num">$15.00</span></td>
+      <td><span class="muted">No flags</span></td>
+    </tr>
+    <tr data-risk="clear" data-search="cc0402krx7r9bb104 c2, c4, c6, c8, c9, c10 yageo 100 nf 50 v x7r 0402">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-clear">Clear</span>
+          <span class="risk-score">0</span>
+        </div>
+        <div class="chips"><span class="chip chip-clear">clear</span></div>
+      </td>
+      <td><div class="part"><span class="refs">C2, C4, C6, C8, C9, C10</span><strong>CC0402KRX7R9BB104</strong><small>Yageo · 100 nF 50 V X7R 0402</small></div></td>
+      <td class="right"><span class="num">1,500</span><small>6 × 250 build</small></td>
+      <td><span class="num">150,000</span><small>100.0× cover</small></td>
+      <td><span class="num">3w</span></td>
+      <td class="right"><span class="num">$3.000</span></td>
+      <td><span class="muted">No flags</span></td>
+    </tr>
+    <tr data-risk="clear" data-search="rc0402fr-0710kl r1, r2, r3, r4 yageo 10 kω 1% 0402">
+      <td>
+        <div class="risk-cell">
+          <span class="risk-badge risk-clear">Clear</span>
+          <span class="risk-score">0</span>
+        </div>
+        <div class="chips"><span class="chip chip-clear">clear</span></div>
+      </td>
+      <td><div class="part"><span class="refs">R1, R2, R3, R4</span><strong>RC0402FR-0710KL</strong><small>Yageo · 10 kΩ 1% 0402</small></div></td>
+      <td class="right"><span class="num">1,000</span><small>4 × 250 build</small></td>
+      <td><span class="num">200,000</span><small>200.0× cover</small></td>
+      <td><span class="num">3w</span></td>
+      <td class="right"><span class="num">$1.000</span></td>
+      <td><span class="muted">No flags</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>BOM Risk Radar</strong> · additive, explainable risk scoring · 250-unit build</span>
+    <span>3 data gaps · Verify all availability with distributors before ordering.</span>
+  </footer>
+</div>
+<script>
+const markdown = "# BOM Risk Report \u2014 Nebula Sense Rev A\n\n**Overall risk:** `CRITICAL` (93/100)  \n**Build quantity:** 250  \n**Generated:** 2026-12-03T03:17:50+00:00  \n**Source:** `demo-bom.csv`\n\n## Summary\n\n| Metric | Value |\n|---|---:|\n| BOM lines | 16 |\n| Unique parts | 16 |\n| Required components | 8,000 |\n| Estimated BOM cost | $2,832 |\n| Cost in high/critical risk | $2,100 (74.2%) |\n| Lines with data gaps | 3 |\n| Longest lead time | 22.0 weeks |\n\n### Risk distribution\n\n| Grade | Lines |\n|---|---:|\n| Critical | 1 |\n| High | 3 |\n| Medium | 2 |\n| Low | 5 |\n| Clear | 5 |\n\n## Recommended actions\n\n- Do not introduce NRND parts into the next revision: ESP32-S3-WROOM-1-N8R8, X1E000021012900.\n- Buy or reserve stock now; these lines cannot cover the build: TPS63070RNMR, CH340C, LM2596S-5.0, X1E000021012900.\n- Add a qualified second source for critical / long-lead parts: TPS63070RNMR, LM2596S-5.0, X1E000021012900.\n- Place orders for 3 long-lead line(s) before the design freeze.\n- Fill missing lifecycle, stock, or price data for 3 line(s).\n- 74% of BOM cost is in high/critical-risk lines. Review the top risks before committing the build.\n\n## Highest-risk lines\n\n| Part | Designators | Qty | Stock | Lead | Score | Drivers |\n|---|---|---:|---:|---:|---:|---|\n| X1E000021012900 | Y1 | 1 | 0.3\u00d7 | 20.0 | 93 | Stock short; NRND; Long lead time; No second source |\n| TPS63070RNMR | U2 | 1 | 0.3\u00d7 | 22.0 | 69 | Stock short; Long lead time; Critical single source; High criticality |\n| LM2596S-5.0 | U5 | 1 | 0.5\u00d7 | \u2014 | 67 | Stock short; Critical single source; Lifecycle unknown; High criticality |\n| ESP32-S3-WROOM-1-N8R8 | U1 | 1 | 2.6\u00d7 | 18.0 | 65 | NRND; Long lead time; Low buffer; High criticality |\n\n## Data gaps\n\n- **MAX17048G+T10** (U4): missing stock\n- **LM2596S-5.0** (U5): missing price, lifecycle\n- **TEST-POINT-1MM** (TP1, TP2, TP3): missing stock\n\n## Method\n\nScores are additive, explainable risk points capped at 100 per line. The project grade is the worst line grade, so one release-blocking part cannot be hidden by low-risk passives. This is a planning aid, not a substitute for distributor or manufacturer confirmation.\n\n\u003csub\u003eGenerated by BOM Risk Radar \u00b7 offline, zero-dependency supply-chain review.\u003c/sub\u003e\n";
+const rows = Array.from(document.querySelectorAll("tbody tr"));
+const search = document.getElementById("search");
+const filters = Array.from(document.querySelectorAll(".filter"));
+let activeFilter = "all";
+function applyFilters() {
+  const query = search.value.trim().toLowerCase();
+  let visible = 0;
+  for (const row of rows) {
+    const riskOK = activeFilter === "all" || row.dataset.risk === activeFilter;
+    const searchOK = !query || row.dataset.search.includes(query);
+    const show = riskOK && searchOK;
+    row.classList.toggle("hidden", !show);
+    if (show) visible++;
+  }
+  document.getElementById("row-count").textContent = visible + " of " + rows.length + " lines";
+}
+search.addEventListener("input", applyFilters);
+for (const button of filters) {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    filters.forEach((item) => item.classList.toggle("active", item === button));
+    applyFilters();
+  });
+}
+document.getElementById("print").addEventListener("click", () => window.print());
+document.getElementById("copy").addEventListener("click", async (event) => {
+  try {
+    await navigator.clipboard.writeText(markdown);
+    event.target.textContent = "Copied";
+    setTimeout(() => event.target.textContent = "Copy Markdown", 1400);
+  } catch (error) {
+    event.target.textContent = "Copy failed";
+  }
+});
+</script>
+</body>
+</html>
