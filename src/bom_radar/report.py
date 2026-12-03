@@ -344,6 +344,7 @@ def render_html(analysis: Analysis) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <title>BOM Risk Radar — {_e(analysis.project_name)}</title>
 <style>
 :root {{
